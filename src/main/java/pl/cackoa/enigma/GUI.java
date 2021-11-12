@@ -33,6 +33,28 @@ public class GUI extends javax.swing.JFrame {
     JFileChooser fc3;
     File plikZ2;
     Rysunek rysunek;
+
+    public static void main(String args[]) {
+        java.awt.EventQueue.invokeLater(new Runnable() {
+            public void run() {
+                new GUI().setVisible(true);
+            }
+        });
+
+
+
+
+        //numery rotorów, początkowe litery
+        //char[] temp={'B','A','C','D'};
+        //System.out.println(maszyna.lacznica.zamienZnaki(temp));
+        //System.out.println(maszyna.lacznica.wypiszLacznice());
+        //System.out.println(maszyna.zwrocKlucz());
+        //System.out.println(maszyna.koduj("HALL")); //duże litery, bez spacji (zamiast niej X)
+        //for(int i=0;i<2;i++)
+        //    maszyna.przekrec(-1);
+        //System.out.println(maszyna.koduj("LL"));
+    }
+
     /** Creates new form GUI */
     public GUI() {
         initComponents();
@@ -1063,28 +1085,6 @@ public class GUI extends javax.swing.JFrame {
         String tekst=obiekt.getText();
         if (tekst.length()<3) return;
         obiekt.setText(tekst.substring(0, 2));
-    }
-
-    
-    public static void main(String args[]) {
-        java.awt.EventQueue.invokeLater(new Runnable() {
-            public void run() {
-                new GUI().setVisible(true);
-            }
-        });
-
-       
-
-
-         //numery rotorów, początkowe litery
-        //char[] temp={'B','A','C','D'};
-        //System.out.println(maszyna.lacznica.zamienZnaki(temp));
-        //System.out.println(maszyna.lacznica.wypiszLacznice());
-        //System.out.println(maszyna.zwrocKlucz());
-        //System.out.println(maszyna.koduj("HALL")); //duże litery, bez spacji (zamiast niej X)
-        //for(int i=0;i<2;i++)
-        //    maszyna.przekrec(-1);
-        //System.out.println(maszyna.koduj("LL"));
     }
 
     // Variables declaration - do not modify//GEN-BEGIN:variables
