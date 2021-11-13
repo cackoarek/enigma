@@ -6,7 +6,6 @@
 package pl.cackoa.enigma;
 
 /**
- *
  * @author Arek
  */
 //public class Main {
