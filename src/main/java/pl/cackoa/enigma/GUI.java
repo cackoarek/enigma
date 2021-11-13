@@ -12,6 +12,7 @@
 package pl.cackoa.enigma;
 
 import java.awt.*;
+import java.awt.event.KeyEvent;
 import java.io.File;
 import java.io.IOException;
 import java.util.logging.Level;
@@ -32,23 +33,11 @@ public class GUI extends javax.swing.JFrame {
   File plikZ2;
   Rysunek rysunek;
 
+  /**
+   * @param args the command line arguments
+   */
   public static void main(String args[]) {
-    java.awt.EventQueue.invokeLater(new Runnable() {
-      public void run() {
-        new GUI().setVisible(true);
-      }
-    });
-
-
-    //numery rotorów, początkowe litery
-    //char[] temp={'B','A','C','D'};
-    //System.out.println(maszyna.lacznica.zamienZnaki(temp));
-    //System.out.println(maszyna.lacznica.wypiszLacznice());
-    //System.out.println(maszyna.zwrocKlucz());
-    //System.out.println(maszyna.koduj("HALL")); //duże litery, bez spacji (zamiast niej X)
-    //for(int i=0;i<2;i++)
-    //    maszyna.przekrec(-1);
-    //System.out.println(maszyna.koduj("LL"));
+    java.awt.EventQueue.invokeLater(() -> new GUI().setVisible(true));
   }
 
   /**
@@ -796,10 +785,7 @@ public class GUI extends javax.swing.JFrame {
     String kod = Character.toString(evt.getKeyChar()).toUpperCase();
     wypiszTekst(kod);
 
-    if (evt.getKeyChar() == evt.VK_BACK_SPACE)
-      rysunek.przyjmijDane(maszyna.getDaneRysunku(), false);
-    else
-      rysunek.przyjmijDane(maszyna.getDaneRysunku(), true);
+    rysunek.przyjmijDane(maszyna.getDaneRysunku(), evt.getKeyChar() != KeyEvent.VK_BACK_SPACE);
     rysunekPanel.repaint();
 
     int wynik = 'Z' - kod.charAt(0);
@@ -878,9 +864,9 @@ public class GUI extends javax.swing.JFrame {
   }//GEN-LAST:event_doplikuButtonActionPerformed
 
   private void ustZastosujButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_ustZastosujButtonActionPerformed
-    String ustawienia = new String();
+    String ustawienia = "";
     String[] dane = new String[13];
-    String tekst = new String();
+    String tekst = "";
     int[] wirniki = new int[3];
     wirniki[0] = rotor1ComboBox.getSelectedIndex() + 1;
     wirniki[1] = rotor2ComboBox.getSelectedIndex() + 1;
@@ -995,7 +981,7 @@ public class GUI extends javax.swing.JFrame {
   private void zakodujButtonActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_zakodujButtonActionPerformed
     kodujPlikiFrame.setVisible(true);
     plikO = plikZ = null;
-    if (plikO == null) plikiPlikWejLabel.setText("<html><font color=red>Wybierz plik!");
+    plikiPlikWejLabel.setText("<html><font color=red>Wybierz plik!");
     if (plikZ == null) plikiPlikWyjLabel.setText("<html><font color=red>Wybierz plik!");
   }//GEN-LAST:event_zakodujButtonActionPerformed
 
@@ -1059,9 +1045,6 @@ public class GUI extends javax.swing.JFrame {
     pomoc.setVisible(true);
   }//GEN-LAST:event_pomocButtonActionPerformed
 
-  /**
-   * @param args the command line arguments
-   */
   public void wypiszTekst(String kod) {
     if ('Z' - kod.charAt(0) >= 0 && 'Z' - kod.charAt(0) < 26)  //litera
     {

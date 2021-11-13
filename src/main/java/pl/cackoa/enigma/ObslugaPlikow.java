@@ -39,7 +39,7 @@ public class ObslugaPlikow {
 
 
     String we;
-    String wy = new String();
+    String wy = "";
 
     while ((we = in.readLine()) != null) {
       we = we.toUpperCase();

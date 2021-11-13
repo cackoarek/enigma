@@ -44,10 +44,10 @@ public class Enigma {
   }
 
   String koduj(String tekst) {  // zakodowanie tekstu przez enigme
-    String tmp = "";
+    StringBuilder tmp = new StringBuilder();
     for (int i = 0; i < tekst.length(); i++)
-      tmp = tmp + koduj(tekst.charAt(i));
-    return tmp;
+      tmp.append(koduj(tekst.charAt(i)));
+    return tmp.toString();
   }
 
   void przekrec(int a) { // po nacisnieciu znaku najpierw pl.cackoa.enigma przekreca prawy rotor
@@ -81,42 +81,42 @@ public class Enigma {
 
   String zwrocKlucz() { //zwraca klucz kodowania
     int nr = 0;
-    String klucz = "<html><b>Symulator Enigmy 3-rotorowej (Wehrmacht Enigma)<br /><br />Pozycja startowa (klucz):<br />Wirniki: ";
+    StringBuilder klucz = new StringBuilder("<html><b>Symulator Enigmy 3-rotorowej (Wehrmacht Enigma)<br /><br />Pozycja startowa (klucz):<br />Wirniki: ");
     for (int i = 1; i < 4; i++) {
       if (i == 1) nr = rotor1.getNrRotora();
       if (i == 2) nr = rotor2.getNrRotora();
       if (i == 3) nr = rotor3.getNrRotora();
 
-      if (nr == 1) klucz = klucz + "I";
-      if (nr == 2) klucz = klucz + "II";
-      if (nr == 3) klucz = klucz + "III";
-      if (nr == 4) klucz = klucz + "IV";
-      if (nr == 5) klucz = klucz + "V";
-      if (i < 3) klucz = klucz + ",";
+      if (nr == 1) klucz.append("I");
+      if (nr == 2) klucz.append("II");
+      if (nr == 3) klucz.append("III");
+      if (nr == 4) klucz.append("IV");
+      if (nr == 5) klucz.append("V");
+      if (i < 3) klucz.append(",");
     }
-    klucz = klucz + "<br />Pozycja startowa: " + this.rotor1.getPozycjaStartowa() + "," + this.rotor2.getPozycjaStartowa() + "," + this.rotor3.getPozycjaStartowa();
+    klucz.append("<br />Pozycja startowa: ").append(this.rotor1.getPozycjaStartowa()).append(",").append(this.rotor2.getPozycjaStartowa()).append(",").append(this.rotor3.getPozycjaStartowa());
     if (lacznica.getZamienioneZnaki().length() != 0)
-      klucz = klucz + "<br />Łącznica: " + lacznica.getZamienioneZnaki();
-    return klucz;
+      klucz.append("<br />Łącznica: ").append(lacznica.getZamienioneZnaki());
+    return klucz.toString();
   }
 
   String zwrocPolozenie() {
     int nr = 0;
-    String klucz = "Wirniki: ";
+    StringBuilder klucz = new StringBuilder("Wirniki: ");
     for (int i = 1; i < 4; i++) {
       if (i == 1) nr = rotor1.getNrRotora();
       if (i == 2) nr = rotor2.getNrRotora();
       if (i == 3) nr = rotor3.getNrRotora();
 
-      if (nr == 1) klucz = klucz + "I";
-      if (nr == 2) klucz = klucz + "II";
-      if (nr == 3) klucz = klucz + "III";
-      if (nr == 4) klucz = klucz + "IV";
-      if (nr == 5) klucz = klucz + "V";
-      if (i < 3) klucz = klucz + ",";
+      if (nr == 1) klucz.append("I");
+      if (nr == 2) klucz.append("II");
+      if (nr == 3) klucz.append("III");
+      if (nr == 4) klucz.append("IV");
+      if (nr == 5) klucz.append("V");
+      if (i < 3) klucz.append(",");
     }
-    klucz = klucz + " Pozycja: " + this.rotor1.getPolozenieChar() + "," + this.rotor2.getPolozenieChar() + "," + this.rotor3.getPolozenieChar();
-    return klucz;
+    klucz.append(" Pozycja: ").append(this.rotor1.getPolozenieChar()).append(",").append(this.rotor2.getPolozenieChar()).append(",").append(this.rotor3.getPolozenieChar());
+    return klucz.toString();
   }
 
   void ustawPolozenie(int r1, int r2, int r3, int param) { //param==1 - reset do startu

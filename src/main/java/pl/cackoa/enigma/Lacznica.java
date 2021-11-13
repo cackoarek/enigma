@@ -12,7 +12,7 @@ package pl.cackoa.enigma;
 public class Lacznica {
   private char[][] styki;
   private boolean czyZmienione;
-  private int[] stan = {0, 0, 0, 0}; //{we P}{wy L}{we L}{wy P}
+  private final int[] stan = {0, 0, 0, 0}; //{we P}{wy L}{we L}{wy P}
 
   public Lacznica() {
     this.resetuj();
@@ -52,7 +52,7 @@ public class Lacznica {
     String temp = new String(tab);
     tab = temp.toUpperCase().toCharArray();
     if (tab.length % 2 != 0) return "Błąd! Nieparzysta liczba znakow do zamiany.";
-    if (czyZmienione == true) return "Można raz modyfikować. Naciśnij Resetuj.";
+    if (czyZmienione) return "Można raz modyfikować. Naciśnij Resetuj.";
     for (int i = 0; i < tab.length; i++)
       for (int j = 0; j < tab.length; j++)
         if ((j != i) && tab[i] == tab[j]) {
@@ -71,10 +71,9 @@ public class Lacznica {
   }
 
   String wypiszLacznice() { //w celach testowania
-    String temp = "";
-    for (int i = 0; i < styki.length; i++)
-      temp += styki[i][0] + " -> " + styki[i][1] + "\n";
-    return temp;
+    StringBuilder temp = new StringBuilder();
+    for (char[] chars : styki) temp.append(chars[0]).append(" -> ").append(chars[1]).append("\n");
+    return temp.toString();
   }
 
   int[] getDaneRysunku() {
@@ -82,12 +81,12 @@ public class Lacznica {
   }
 
   String getZamienioneZnaki() {
-    String tekst = new String();
+    StringBuilder tekst = new StringBuilder();
     for (int i = 0; i < 26; i++) {
-      if (styki[i][0] != styki[i][1] && tekst.indexOf(styki[i][0]) == -1)
-        tekst = tekst + styki[i][0] + styki[i][1] + " ";
+      if (styki[i][0] != styki[i][1] && tekst.toString().indexOf(styki[i][0]) == -1)
+        tekst.append(styki[i][0]).append(styki[i][1]).append(" ");
     }
-    return tekst;
+    return tekst.toString();
   }
 
 

@@ -13,8 +13,8 @@ public class Rotor {
   private int pozycjaStartowa; // poczatkowe ustawienie rotora
   private char[][] styki; // schemat elektryczny połączenia styków
   private int wciecie;    // miejsce wystąpienie wcięcia w rotorze
-  private int nrRotora;
-  private int[] we_wy; //we1,wy1,we2,wy2 - przesył sygnałów przez rotor
+  private final int nrRotora;
+  private final int[] we_wy; //we1,wy1,we2,wy2 - przesył sygnałów przez rotor
 
   public Rotor(int numer_rotora, int p_startowy) {
     if (numer_rotora == 1) {
@@ -125,8 +125,7 @@ public class Rotor {
   }
 
   char getPolozenieChar() {
-    char K = (char) ('A' + polozenie);
-    return K;
+    return (char) ('A' + polozenie);
   }
 
   int getWciecie() {
@@ -138,8 +137,7 @@ public class Rotor {
   }
 
   char getPozycjaStartowa() {
-    char K = (char) ('A' + pozycjaStartowa);
-    return K;
+    return (char) ('A' + pozycjaStartowa);
   }
 
   int getPozycjaStartowa2() {

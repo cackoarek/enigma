@@ -32,13 +32,12 @@ public class UpperCaseDocument extends PlainDocument {
 
   char[] dopisz(char[] a) {
     int licznik = 0;
-    for (int i = 0; i < a.length; i++)
-      if (('Z' - a[i] >= 0 && 'Z' - a[i] < 26) || 'Z' - a[i] == 82) licznik++;
+    for (char c : a) if (('Z' - c >= 0 && 'Z' - c < 26) || 'Z' - c == 82) licznik++;
     char[] wynik = new char[licznik];
     int x = 0;
-    for (int i = 0; i < a.length; i++)
-      if (('Z' - a[i] >= 0 && 'Z' - a[i] < 26) || 'Z' - a[i] == 82)
-        wynik[x++] = a[i];
+    for (char c : a)
+      if (('Z' - c >= 0 && 'Z' - c < 26) || 'Z' - c == 82)
+        wynik[x++] = c;
     return wynik;
   }
 }
