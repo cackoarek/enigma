@@ -80,6 +80,10 @@ public class Lacznica {
     return stan;
   }
 
+  char[][] getStyki() {
+    return styki;
+  }
+
   String getZamienioneZnaki() {
     StringBuilder tekst = new StringBuilder();
     for (int i = 0; i < 26; i++) {
