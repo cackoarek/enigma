@@ -1,5 +1,10 @@
 # Enigma Simulator
 
+![Java](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk&logoColor=white)
+![JavaFX](https://img.shields.io/badge/JavaFX-21-4285F4?logo=java&logoColor=white)
+![Maven](https://img.shields.io/badge/Maven-3.8+-C71A36?logo=apachemaven&logoColor=white)
+![JUnit5](https://img.shields.io/badge/JUnit-5-25A162?logo=junit5&logoColor=white)
+
 Desktop 3-rotor Enigma machine simulator (Wehrmacht Enigma) built with **Java 21** and **JavaFX 21**.
 
 ## Features
