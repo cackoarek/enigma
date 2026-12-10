@@ -10,6 +10,20 @@ Desktop 3-rotor Enigma machine simulator (Wehrmacht Enigma) built with **Java 21
 - **2D View** with 60 FPS signal flow and scrolling rotor animation
 - **3D View** with translucent rotating drums, signal path animation, and mouse camera controls
 
+## Screenshots
+
+| 2D View | 3D View |
+|---|---|
+| <img src="docs/img/2d-view.png" alt="2D View" width="420" /> | <img src="docs/img/3d-view.png" alt="3D View" width="420" /> |
+
+## How It Works
+
+Each keystroke (`A–Z`) steps the rotors first (including authentic *double-stepping*), then routes the signal through:
+
+`Plugboard → Rotor III → Rotor II → Rotor I → Reflector (UKW-B) → Rotor I → Rotor II → Rotor III → Plugboard`
+
+Because the reflector and plugboard are symmetric, encrypting and decrypting use the exact same operation with identical initial settings.
+
 ## Prerequisites
 
 - **Java 21** (JDK 21)
@@ -35,4 +49,7 @@ java -jar target/enigma-2.0-SNAPSHOT.jar
 
 ## Documentation
 
-Full documentation and screenshots are available in [docs/README.md](docs/README.md).
+Detailed documentation is available in `docs/`:
+- [Enigma Machine Mechanism](docs/enigma-mechanism.md)
+- [Architecture & Implementation](docs/architecture.md)
+- [Testing & Running](docs/testing.md)
