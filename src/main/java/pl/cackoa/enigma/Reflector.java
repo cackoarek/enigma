@@ -9,7 +9,7 @@ package pl.cackoa.enigma;
 /**
  * @author Arek
  */
-public class Reflektor {
+public class Reflector {
   char[][] styki = {{'A', 'Y'}, {'B', 'R'}, {'C', 'U'}, {'D', 'H'}, {'E', 'Q'},
       {'F', 'S'}, {'G', 'L'}, {'H', 'D'}, {'I', 'P'}, {'J', 'X'},
       {'K', 'N'}, {'L', 'G'}, {'M', 'O'}, {'N', 'K'}, {'O', 'M'},
@@ -18,7 +18,7 @@ public class Reflektor {
       {'Z', 'T'}};
   int[] stan = {0, 0};
 
-  int koduj(int n) {
+  int reflect(int n) {
     stan[0] = n;
     char tmp = styki[n][1];
     int indeks = tmp - 'A'; //System.out.print(" Reflektor:"+styki[n][1]+" ind:"+indeks);
@@ -26,7 +26,7 @@ public class Reflektor {
     return indeks;
   }
 
-  int[] getDaneRysunku() {
+  int[] getDiagramData() {
     return stan;
   }
 }

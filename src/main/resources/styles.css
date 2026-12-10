@@ -1,0 +1,12 @@
+.root-pane {
+  -fx-background-color: #181825;
+}
+
+.app-label {
+  -fx-text-fill: #cdd6f4;
+}
+
+.enigma-text-area {
+  -fx-font-family: "Monospaced";
+  -fx-font-size: 16px;
+}

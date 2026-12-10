@@ -8,13 +8,13 @@ import java.nio.file.Path;
 /**
  * Pomocnicze operacje plikowe dla symulatora Enigmy (Java NIO).
  */
-public class ObslugaPlikow {
+public class FileHandler {
 
-  public static void koduj(Path wejscie, Path wyjscie, Enigma maszyna) throws IOException {
+  public static void encodeFile(Path wejscie, Path wyjscie, Enigma maszyna) throws IOException {
     int[] zapamietaj = {
-        maszyna.rotor1.getPolozenie(),
-        maszyna.rotor2.getPolozenie(),
-        maszyna.rotor3.getPolozenie()
+        maszyna.rotor1.getPosition(),
+        maszyna.rotor2.getPosition(),
+        maszyna.rotor3.getPosition()
     };
 
     StringBuilder wynik = new StringBuilder();
@@ -23,17 +23,17 @@ public class ObslugaPlikow {
       for (int i = 0; i < upper.length(); i++) {
         char c = upper.charAt(i);
         if (c >= 'A' && c <= 'Z') {
-          wynik.append(maszyna.koduj(c));
+          wynik.append(maszyna.encode(c));
         }
       }
       wynik.append(System.lineSeparator());
     }
 
     Files.writeString(wyjscie, wynik.toString(), StandardCharsets.UTF_8);
-    maszyna.ustawPolozenie(zapamietaj[0], zapamietaj[1], zapamietaj[2], 0);
+    maszyna.setPositions(zapamietaj[0], zapamietaj[1], zapamietaj[2], 0);
   }
 
-  public static void zapisz(Path sciezka, String tekst) throws IOException {
+  public static void saveText(Path sciezka, String tekst) throws IOException {
     Files.writeString(sciezka, tekst, StandardCharsets.UTF_8);
   }
 }

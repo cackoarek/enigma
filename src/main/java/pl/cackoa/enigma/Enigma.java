@@ -24,8 +24,8 @@ package pl.cackoa.enigma;
  */
 public class Enigma {
   public Rotor rotor1, rotor2, rotor3;
-  public Lacznica lacznica = new Lacznica();
-  public Reflektor reflektor = new Reflektor();
+  public Plugboard lacznica = new Plugboard();
+  public Reflector reflektor = new Reflector();
   public int iloscZnakow;
 
   public Enigma(int lewyRotor, int srodkowyRotor, int prawyRotor, int polozenieLewy, int polozenieSrodkowy, int polozeniePrawy) {
@@ -38,54 +38,54 @@ public class Enigma {
     this(lewyRotor, srodkowyRotor, prawyRotor, polozenieLewy - 'A', polozenieSrodkowy - 'A', polozeniePrawy - 'A');
   }
 
-  char koduj(char znak) {  // zakodowanie znaku przez enigme
-    this.przekrec(1);
-    return lacznica.kodujWTyl(rotor3.kodujWTyl(rotor2.kodujWTyl(rotor1.kodujWTyl(reflektor.koduj(rotor1.kodujWPrzod(rotor2.kodujWPrzod(rotor3.kodujWPrzod(lacznica.kodujWPrzod(znak)))))))));
+  char encode(char znak) {  // zakodowanie znaku przez enigme
+    this.step(1);
+    return lacznica.encodeBackward(rotor3.encodeBackward(rotor2.encodeBackward(rotor1.encodeBackward(reflektor.reflect(rotor1.encodeForward(rotor2.encodeForward(rotor3.encodeForward(lacznica.encodeForward(znak)))))))));
   }
 
-  String koduj(String tekst) {  // zakodowanie tekstu przez enigme
+  String encode(String tekst) {  // zakodowanie tekstu przez enigme
     StringBuilder tmp = new StringBuilder();
     for (int i = 0; i < tekst.length(); i++)
-      tmp.append(koduj(tekst.charAt(i)));
+      tmp.append(encode(tekst.charAt(i)));
     return tmp.toString();
   }
 
-  void przekrec(int a) { // po nacisnieciu znaku najpierw pl.cackoa.enigma przekreca prawy rotor
+  void step(int a) { // po nacisnieciu znaku najpierw pl.cackoa.enigma przekreca prawy rotor
     if (a > 0) { // obrot w przod
       iloscZnakow++;
-      int tmp1 = rotor3.przekrec(1);
+      int tmp1 = rotor3.step(1);
       if (tmp1 == 1) {
-        int tmp2 = rotor2.przekrec(1);
-        if (tmp2 == 1) rotor1.przekrec(1);
-      } else if (rotor2.getPolozenie() == rotor2.getWciecie()) {  //tzw. podwójny skok
-        rotor2.przekrec(1);
-        rotor1.przekrec(1);
+        int tmp2 = rotor2.step(1);
+        if (tmp2 == 1) rotor1.step(1);
+      } else if (rotor2.getPosition() == rotor2.getNotch()) {  //tzw. podwójny skok
+        rotor2.step(1);
+        rotor1.step(1);
       }
     }
     if (a < 0 && iloscZnakow > 0) {          //obrót w tył (backspace)
       iloscZnakow--;
-      int tmp1 = rotor3.przekrec(-1);
-      //System.out.print(" R2:"+rotor2.getPolozenie()+" R2w+1:"+(rotor2.getWciecie()+1)+" R3:"+rotor3.getPolozenie()+" R3w-1:"+(rotor3.getWciecie()+1)%26);
+      int tmp1 = rotor3.step(-1);
+      //System.out.print(" R2:"+rotor2.getPosition()+" R2w+1:"+(rotor2.getNotch()+1)+" R3:"+rotor3.getPosition()+" R3w-1:"+(rotor3.getNotch()+1)%26);
       if (tmp1 == -1) {
-        int tmp2 = rotor2.przekrec(-1);
-        if (tmp2 == -1) rotor1.przekrec(-1);
+        int tmp2 = rotor2.step(-1);
+        if (tmp2 == -1) rotor1.step(-1);
       }
       // cofanie podwójnego skoku
-      else if (rotor2.getPolozenie() == (rotor2.getWciecie() + 1) % 26 && rotor3.getPolozenie() == (rotor3.getWciecie() + 1) % 26) {
-        rotor1.przekrec(-1);
-        rotor2.przekrec(-1);
+      else if (rotor2.getPosition() == (rotor2.getNotch() + 1) % 26 && rotor3.getPosition() == (rotor3.getNotch() + 1) % 26) {
+        rotor1.step(-1);
+        rotor2.step(-1);
       }
-      //System.out.println(this.zwrocPolozenie());
+      //System.out.println(this.getPositionInfo());
     }
   }
 
-  String zwrocKlucz() { //zwraca klucz kodowania
+  String getKeyInfo() { //zwraca klucz kodowania
     int nr = 0;
     StringBuilder klucz = new StringBuilder("<html><b>Symulator Enigmy 3-rotorowej (Wehrmacht Enigma)<br /><br />Pozycja startowa (klucz):<br />Wirniki: ");
     for (int i = 1; i < 4; i++) {
-      if (i == 1) nr = rotor1.getNrRotora();
-      if (i == 2) nr = rotor2.getNrRotora();
-      if (i == 3) nr = rotor3.getNrRotora();
+      if (i == 1) nr = rotor1.getRotorNumber();
+      if (i == 2) nr = rotor2.getRotorNumber();
+      if (i == 3) nr = rotor3.getRotorNumber();
 
       if (nr == 1) klucz.append("I");
       if (nr == 2) klucz.append("II");
@@ -94,19 +94,19 @@ public class Enigma {
       if (nr == 5) klucz.append("V");
       if (i < 3) klucz.append(",");
     }
-    klucz.append("<br />Pozycja startowa: ").append(this.rotor1.getPozycjaStartowa()).append(",").append(this.rotor2.getPozycjaStartowa()).append(",").append(this.rotor3.getPozycjaStartowa());
-    if (lacznica.getZamienioneZnaki().length() != 0)
-      klucz.append("<br />Łącznica: ").append(lacznica.getZamienioneZnaki());
+    klucz.append("<br />Pozycja startowa: ").append(this.rotor1.getStartPositionChar()).append(",").append(this.rotor2.getStartPositionChar()).append(",").append(this.rotor3.getStartPositionChar());
+    if (lacznica.getSwappedPairs().length() != 0)
+      klucz.append("<br />Łącznica: ").append(lacznica.getSwappedPairs());
     return klucz.toString();
   }
 
-  String zwrocPolozenie() {
+  String getPositionInfo() {
     int nr = 0;
-    StringBuilder klucz = new StringBuilder("Wirniki: ");
+    StringBuilder klucz = new StringBuilder("Rotors: ");
     for (int i = 1; i < 4; i++) {
-      if (i == 1) nr = rotor1.getNrRotora();
-      if (i == 2) nr = rotor2.getNrRotora();
-      if (i == 3) nr = rotor3.getNrRotora();
+      if (i == 1) nr = rotor1.getRotorNumber();
+      if (i == 2) nr = rotor2.getRotorNumber();
+      if (i == 3) nr = rotor3.getRotorNumber();
 
       if (nr == 1) klucz.append("I");
       if (nr == 2) klucz.append("II");
@@ -115,55 +115,55 @@ public class Enigma {
       if (nr == 5) klucz.append("V");
       if (i < 3) klucz.append(",");
     }
-    klucz.append(" Pozycja: ").append(this.rotor1.getPolozenieChar()).append(",").append(this.rotor2.getPolozenieChar()).append(",").append(this.rotor3.getPolozenieChar());
+    klucz.append(" Position: ").append(this.rotor1.getPositionChar()).append(",").append(this.rotor2.getPositionChar()).append(",").append(this.rotor3.getPositionChar());
     return klucz.toString();
   }
 
-  void ustawPolozenie(int r1, int r2, int r3, int param) { //param==1 - reset do startu
+  void setPositions(int r1, int r2, int r3, int param) { //param==1 - reset do startu
     if (param != 1) {
       iloscZnakow = 0;
-      rotor1.ustawPolozenie(r1);
-      rotor2.ustawPolozenie(r2);
-      rotor3.ustawPolozenie(r3);
+      rotor1.setPosition(r1);
+      rotor2.setPosition(r2);
+      rotor3.setPosition(r3);
     }
     if (param == 1) {  // powrot do startu
       iloscZnakow = 0;
-      System.out.println(rotor1.getPozycjaStartowa() + " " + rotor2.getPozycjaStartowa() + " " + rotor3.getPozycjaStartowa());
-      rotor1.ustawPolozenie(rotor1.getPozycjaStartowa2());
-      rotor2.ustawPolozenie(rotor2.getPozycjaStartowa2());
-      rotor3.ustawPolozenie(rotor3.getPozycjaStartowa2());
+      System.out.println(rotor1.getStartPositionChar() + " " + rotor2.getStartPositionChar() + " " + rotor3.getStartPositionChar());
+      rotor1.setPosition(rotor1.getStartPosition());
+      rotor2.setPosition(rotor2.getStartPosition());
+      rotor3.setPosition(rotor3.getStartPosition());
     }
   }
 
-  void ustawRotory(int a, int b, int c) {
-    rotor1 = new Rotor(a, rotor1.getPolozenie());
-    rotor2 = new Rotor(b, rotor2.getPolozenie());
-    rotor3 = new Rotor(c, rotor3.getPolozenie());
+  void setRotors(int a, int b, int c) {
+    rotor1 = new Rotor(a, rotor1.getPosition());
+    rotor2 = new Rotor(b, rotor2.getPosition());
+    rotor3 = new Rotor(c, rotor3.getPosition());
   }
 
-  int[][] getDaneRysunku() {
+  int[][] getDiagramData() {
     int[][] dane = new int[90][2];
-    int[][] tmp = rotor3.getDaneRysunku();
+    int[][] tmp = rotor3.getDiagramData();
     for (int i = 0; i < 29; i++) {
       dane[i][0] = tmp[i][0];
       dane[i][1] = tmp[i][1];
     }
-    tmp = rotor2.getDaneRysunku();
+    tmp = rotor2.getDiagramData();
     for (int i = 0; i < 29; i++) {
       dane[29 + i][0] = tmp[i][0];
       dane[29 + i][1] = tmp[i][1];
     }
-    tmp = rotor1.getDaneRysunku();
+    tmp = rotor1.getDiagramData();
     for (int i = 0; i < 29; i++) {
       dane[58 + i][0] = tmp[i][0];
       dane[58 + i][1] = tmp[i][1];
     }
-    int[] tmp2 = lacznica.getDaneRysunku();
+    int[] tmp2 = lacznica.getDiagramData();
     dane[87][0] = tmp2[0];
     dane[87][1] = tmp2[1];
     dane[88][0] = tmp2[2];
     dane[88][1] = tmp2[3];
-    tmp2 = reflektor.getDaneRysunku();
+    tmp2 = reflektor.getDiagramData();
     dane[89][0] = tmp2[0];
     dane[89][1] = tmp2[1];
     return dane;

@@ -20,7 +20,8 @@ import java.util.List;
 public class EnigmaApp extends Application {
 
   private Enigma enigma;
-  private RysunekCanvas canvas;
+  private SignalCanvas2D canvas;
+  private SignalPane3D view3d;
   private TextArea inputArea;
   private TextArea outputArea;
   private Label statusLabel;
@@ -37,11 +38,12 @@ public class EnigmaApp extends Application {
   @Override
   public void start(Stage stage) {
     enigma = new Enigma(1, 2, 3, 'A', 'A', 'A');
-    canvas = new RysunekCanvas(620, 480);
+    canvas = new SignalCanvas2D(620, 480);
+    view3d = new SignalPane3D(620, 480);
 
     VBox root = new VBox(12);
     root.setPadding(new Insets(14));
-    root.setStyle("-fx-background-color: #181825; -fx-text-fill: #cdd6f4;");
+    root.getStyleClass().add("root-pane");
 
     root.getChildren().addAll(
         createRotorConfigPane(),
@@ -50,10 +52,15 @@ public class EnigmaApp extends Application {
         createStatusBar()
     );
 
-    canvas.rysuj(enigma);
+    canvas.draw(enigma);
+    view3d.draw(enigma);
 
     Scene scene = new Scene(root, 1080, 660);
-    stage.setTitle("Symulator Enigmy (Java 21 + JavaFX)");
+    var css = getClass().getResource("/styles.css");
+    if (css != null) {
+      scene.getStylesheets().add(css.toExternalForm());
+    }
+    stage.setTitle("Enigma Simulator");
     stage.setScene(scene);
     stage.show();
   }
@@ -82,17 +89,18 @@ public class EnigmaApp extends Application {
     pos2Box.setOnAction(e -> applyPositions());
     pos3Box.setOnAction(e -> applyPositions());
 
-    Button resetBtn = new Button("Resetuj pozycje");
+    Button resetBtn = new Button("Reset Positions");
     resetBtn.setOnAction(e -> {
-      enigma.ustawPolozenie(0, 0, 0, 1);
+      enigma.setPositions(0, 0, 0, 1);
       syncPositionBoxes();
-      canvas.rysuj(enigma);
-      updateStatus("Przywrócono pozycję startową.");
+      canvas.draw(enigma);
+    view3d.draw(enigma);
+      updateStatus("Restored starting position.");
     });
 
     HBox box = new HBox(10,
-        styledLabel("Wirniki:"), rotor1Box, rotor2Box, rotor3Box,
-        styledLabel("Pozycja:"), pos1Box, pos2Box, pos3Box,
+        styledLabel("Rotors:"), rotor1Box, rotor2Box, rotor3Box,
+        styledLabel("Position:"), pos1Box, pos2Box, pos3Box,
         resetBtn
     );
     box.setAlignment(Pos.CENTER_LEFT);
@@ -101,47 +109,51 @@ public class EnigmaApp extends Application {
 
   private HBox createPlugboardPane() {
     TextField plugField = new TextField();
-    plugField.setPromptText("Pary liter, np. AB CD EF");
+    plugField.setPromptText("Letter pairs, e.g. AB CD EF");
     plugField.setPrefWidth(260);
     plugField.setTextFormatter(new TextFormatter<>(change -> {
       change.setText(change.getText().toUpperCase());
       return change;
     }));
 
-    Button applyBtn = new Button("Zastosuj łącznicę");
+    Button applyBtn = new Button("Apply Plugboard");
     applyBtn.setOnAction(e -> {
       String cleaned = plugField.getText().replaceAll("[^A-Z]", "");
-      String err = enigma.lacznica.zamienZnaki(cleaned.toCharArray());
+      String err = enigma.lacznica.setPairs(cleaned.toCharArray());
       if (err.isEmpty()) {
-        updateStatus("Łącznica zaktualizowana: " + enigma.lacznica.getZamienioneZnaki());
+        updateStatus("Plugboard updated: " + enigma.lacznica.getSwappedPairs());
       } else {
         updateStatus(err);
       }
-      canvas.rysuj(enigma);
+      canvas.draw(enigma);
+    view3d.draw(enigma);
     });
 
-    Button resetPlugBtn = new Button("Resetuj łącznicę");
+    Button resetPlugBtn = new Button("Reset Plugboard");
     resetPlugBtn.setOnAction(e -> {
-      enigma.lacznica.resetuj();
+      enigma.lacznica.reset();
       plugField.clear();
-      canvas.rysuj(enigma);
-      updateStatus("Łącznica wyczyszczona.");
+      canvas.draw(enigma);
+    view3d.draw(enigma);
+      updateStatus("Plugboard cleared.");
     });
 
-    HBox box = new HBox(10, styledLabel("Łącznica:"), plugField, applyBtn, resetPlugBtn);
+    HBox box = new HBox(10, styledLabel("Plugboard:"), plugField, applyBtn, resetPlugBtn);
     box.setAlignment(Pos.CENTER_LEFT);
     return box;
   }
 
   private HBox createMainContentPane(Stage stage) {
     inputArea = new TextArea();
-    inputArea.setPromptText("Wpisz tekst (litery A-Z)...");
+    inputArea.setPromptText("Enter text (A-Z)...");
     inputArea.setWrapText(true);
+    inputArea.getStyleClass().add("enigma-text-area");
 
     outputArea = new TextArea();
-    outputArea.setPromptText("Zaszyfrowany wynik...");
+    outputArea.setPromptText("Encrypted output...");
     outputArea.setEditable(false);
     outputArea.setWrapText(true);
+    outputArea.getStyleClass().add("enigma-text-area");
 
     inputArea.textProperty().addListener((obs, oldText, newText) -> {
       if (updatingText) return;
@@ -151,14 +163,15 @@ public class EnigmaApp extends Application {
         for (int i = 0; i < added.length(); i++) {
           char c = added.charAt(i);
           if (c >= 'A' && c <= 'Z') {
-            encrypted.append(enigma.koduj(c));
+            encrypted.append(enigma.encode(c));
           }
         }
         if (!encrypted.isEmpty()) {
           outputArea.appendText(encrypted.toString());
           syncPositionBoxes();
-          canvas.rysuj(enigma);
-          updateStatus(enigma.zwrocPolozenie());
+          canvas.draw(enigma);
+    view3d.draw(enigma);
+          updateStatus(enigma.getPositionInfo());
         }
       } else if (newText.length() < oldText.length() && oldText.startsWith(newText)) {
         String removed = oldText.substring(newText.length()).toUpperCase();
@@ -170,81 +183,97 @@ public class EnigmaApp extends Application {
           }
         }
         for (int i = 0; i < lettersRemoved; i++) {
-          enigma.przekrec(-1);
+          enigma.step(-1);
         }
         String out = outputArea.getText();
         int keep = Math.max(0, out.length() - lettersRemoved);
         outputArea.setText(out.substring(0, keep));
         syncPositionBoxes();
-        canvas.rysuj(enigma);
-        updateStatus(enigma.zwrocPolozenie());
+        canvas.draw(enigma);
+    view3d.draw(enigma);
+        updateStatus(enigma.getPositionInfo());
       }
     });
 
-    Button clearBtn = new Button("Wyczyść tekst");
+    Button clearBtn = new Button("Clear Text");
     clearBtn.setOnAction(e -> {
       updatingText = true;
       inputArea.clear();
       outputArea.clear();
+      enigma.iloscZnakow = 0;
       updatingText = false;
+      canvas.draw(enigma);
+      view3d.draw(enigma);
     });
 
-    Button fileEncryptBtn = new Button("Szyfruj z pliku...");
+    Button fileEncryptBtn = new Button("Encrypt File...");
     fileEncryptBtn.setOnAction(e -> encryptFromFile(stage));
 
-    Button fileSaveBtn = new Button("Zapisz wynik...");
+    Button fileSaveBtn = new Button("Save Output...");
     fileSaveBtn.setOnAction(e -> saveOutputToFile(stage));
 
     HBox fileButtons = new HBox(10, clearBtn, fileEncryptBtn, fileSaveBtn);
 
     VBox textPane = new VBox(8,
-        styledLabel("Tekst wejściowy (A-Z):"), inputArea,
-        styledLabel("Tekst zaszyfrowany:"), outputArea,
+        styledLabel("Input Text (A-Z):"), inputArea,
+        styledLabel("Encrypted Output:"), outputArea,
         fileButtons
     );
     VBox.setVgrow(inputArea, Priority.ALWAYS);
     VBox.setVgrow(outputArea, Priority.ALWAYS);
     textPane.setPrefWidth(420);
 
-    HBox main = new HBox(14, textPane, canvas);
+    StackPane canvasWrapper = new StackPane(canvas);
+    canvas.widthProperty().bind(canvasWrapper.widthProperty());
+    canvas.heightProperty().bind(canvasWrapper.heightProperty());
+
+    Tab tab2d = new Tab("2D View", canvasWrapper);
+    tab2d.setClosable(false);
+    Tab tab3d = new Tab("3D View", view3d);
+    tab3d.setClosable(false);
+
+    TabPane viewTabs = new TabPane(tab2d, tab3d);
+    HBox.setHgrow(viewTabs, Priority.ALWAYS);
+
+    HBox main = new HBox(14, textPane, viewTabs);
     VBox.setVgrow(main, Priority.ALWAYS);
     return main;
   }
 
   private Label createStatusBar() {
-    statusLabel = styledLabel(enigma.zwrocPolozenie());
+    statusLabel = styledLabel(enigma.getPositionInfo());
     return statusLabel;
   }
 
   private void encryptFromFile(Stage stage) {
     FileChooser chooser = new FileChooser();
-    chooser.setTitle("Wybierz plik wejściowy");
+    chooser.setTitle("Select Input File");
     File inFile = chooser.showOpenDialog(stage);
     if (inFile == null) return;
 
-    chooser.setTitle("Zapisz zaszyfrowany plik");
+    chooser.setTitle("Save Encrypted File");
     File outFile = chooser.showSaveDialog(stage);
     if (outFile == null) return;
 
     try {
-      ObslugaPlikow.koduj(inFile.toPath(), outFile.toPath(), enigma);
-      updateStatus("Zaszyfrowano plik: " + outFile.getName());
+      FileHandler.encodeFile(inFile.toPath(), outFile.toPath(), enigma);
+      updateStatus("Encrypted file: " + outFile.getName());
     } catch (IOException ex) {
-      updateStatus("Błąd pliku: " + ex.getMessage());
+      updateStatus("File error: " + ex.getMessage());
     }
   }
 
   private void saveOutputToFile(Stage stage) {
     FileChooser chooser = new FileChooser();
-    chooser.setTitle("Zapisz wynik");
+    chooser.setTitle("Save Output");
     File outFile = chooser.showSaveDialog(stage);
     if (outFile == null) return;
 
     try {
-      ObslugaPlikow.zapisz(outFile.toPath(), outputArea.getText());
-      updateStatus("Zapisano wynik do: " + outFile.getName());
+      FileHandler.saveText(outFile.toPath(), outputArea.getText());
+      updateStatus("Saved output to: " + outFile.getName());
     } catch (IOException ex) {
-      updateStatus("Błąd zapisu: " + ex.getMessage());
+      updateStatus("Save error: " + ex.getMessage());
     }
   }
 
@@ -258,38 +287,40 @@ public class EnigmaApp extends Application {
   }
 
   private void applyRotorSelection() {
-    enigma.ustawRotory(
+    enigma.setRotors(
         rotor1Box.getSelectionModel().getSelectedIndex() + 1,
         rotor2Box.getSelectionModel().getSelectedIndex() + 1,
         rotor3Box.getSelectionModel().getSelectedIndex() + 1
     );
-    canvas.rysuj(enigma);
-    updateStatus(enigma.zwrocPolozenie());
+    canvas.draw(enigma);
+    view3d.draw(enigma);
+    updateStatus(enigma.getPositionInfo());
   }
 
   private void applyPositions() {
     if (updatingText) return;
-    enigma.ustawPolozenie(
+    enigma.setPositions(
         pos1Box.getSelectionModel().getSelectedIndex(),
         pos2Box.getSelectionModel().getSelectedIndex(),
         pos3Box.getSelectionModel().getSelectedIndex(),
         0
     );
-    canvas.rysuj(enigma);
-    updateStatus(enigma.zwrocPolozenie());
+    canvas.draw(enigma);
+    view3d.draw(enigma);
+    updateStatus(enigma.getPositionInfo());
   }
 
   private void syncPositionBoxes() {
     updatingText = true;
-    pos1Box.getSelectionModel().select(enigma.rotor1.getPolozenie());
-    pos2Box.getSelectionModel().select(enigma.rotor2.getPolozenie());
-    pos3Box.getSelectionModel().select(enigma.rotor3.getPolozenie());
+    pos1Box.getSelectionModel().select(enigma.rotor1.getPosition());
+    pos2Box.getSelectionModel().select(enigma.rotor2.getPosition());
+    pos3Box.getSelectionModel().select(enigma.rotor3.getPosition());
     updatingText = false;
   }
 
   private Label styledLabel(String text) {
     Label label = new Label(text);
-    label.setStyle("-fx-text-fill: #cdd6f4;");
+    label.getStyleClass().add("app-label");
     return label;
   }
 

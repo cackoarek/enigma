@@ -69,7 +69,7 @@ public class Rotor {
     we_wy = new int[]{0, 0, 0, 0};
   }
 
-  int kodujWPrzod(int n) {
+  int encodeForward(int n) {
     int indeks = n + polozenie;
     if (indeks > 25) indeks %= 26;
     we_wy[0] = n;
@@ -80,7 +80,7 @@ public class Rotor {
     return indeks2;
   }
 
-  int kodujWTyl(int n) {
+  int encodeBackward(int n) {
     char tmp = '?';
     int indeks = n + polozenie;
     if (indeks > 25) indeks %= 26;
@@ -98,7 +98,7 @@ public class Rotor {
     return indeks2;
   }
 
-  int przekrec(int a) {
+  int step(int a) {
     int tmp = polozenie;
     if (a > 0) {
       polozenie += 1;
@@ -114,37 +114,37 @@ public class Rotor {
     } else return 0;
   }
 
-  void ustawPolozenie(int polozenie) {  // możliwość dowolnego ustawienia rotora
+  void setPosition(int polozenie) {  // możliwość dowolnego ustawienia rotora
     if (polozenie < 0) polozenie = polozenie + 26;
     this.polozenie = polozenie % 26;
     this.pozycjaStartowa = polozenie % 26;
   }
 
-  int getPolozenie() {
+  int getPosition() {
     return polozenie;
   }
 
-  char getPolozenieChar() {
+  char getPositionChar() {
     return (char) ('A' + polozenie);
   }
 
-  int getWciecie() {
+  int getNotch() {
     return wciecie;
   }
 
-  int getNrRotora() {
+  int getRotorNumber() {
     return nrRotora;
   }
 
-  char getPozycjaStartowa() {
+  char getStartPositionChar() {
     return (char) ('A' + pozycjaStartowa);
   }
 
-  int getPozycjaStartowa2() {
+  int getStartPosition() {
     return pozycjaStartowa;
   }
 
-  int[][] getDaneRysunku() {
+  int[][] getDiagramData() {
     int[][] dane = new int[29][2];
     int indeks;
     for (int i = 0; i < 26; i++) {

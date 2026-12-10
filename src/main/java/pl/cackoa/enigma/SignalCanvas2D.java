@@ -16,7 +16,7 @@ import java.util.List;
  * Komponent JavaFX Canvas pokazujący stałe okablowanie wirników i reflektora
  * lekką linią oraz animowany przepływ aktywnego sygnału grubszą kolorową linią.
  */
-public class RysunekCanvas extends Canvas {
+public class SignalCanvas2D extends Canvas {
 
   private static final int ALPHABET_SIZE = 26;
   private static final long SIGNAL_DURATION_NS = 550_000_000L;
@@ -31,11 +31,14 @@ public class RysunekCanvas extends Canvas {
   private long rotorStartNs = 0;
   private double rotorAnimProgress = 1.0;
   private int prevR1 = 0, prevR2 = 0, prevR3 = 0;
+  private int deltaR1 = 0, deltaR2 = 0, deltaR3 = 0;
 
   private final AnimationTimer timer;
 
-  public RysunekCanvas(double width, double height) {
+  public SignalCanvas2D(double width, double height) {
     super(width, height);
+    widthProperty().addListener(e -> render());
+    heightProperty().addListener(e -> render());
     timer = new AnimationTimer() {
       @Override
       public void handle(long now) {
@@ -59,20 +62,25 @@ public class RysunekCanvas extends Canvas {
     };
   }
 
-  public void rysuj(Enigma enigma) {
+  public void draw(Enigma enigma) {
     if (this.currentEnigma == null) {
-      prevR1 = enigma.rotor1.getPolozenie();
-      prevR2 = enigma.rotor2.getPolozenie();
-      prevR3 = enigma.rotor3.getPolozenie();
+      prevR1 = enigma.rotor1.getPosition();
+      prevR2 = enigma.rotor2.getPosition();
+      prevR3 = enigma.rotor3.getPosition();
       this.currentEnigma = enigma;
       this.hasSignal = false;
       render();
       return;
     }
 
-    boolean rotorChanged = prevR1 != enigma.rotor1.getPolozenie()
-        || prevR2 != enigma.rotor2.getPolozenie()
-        || prevR3 != enigma.rotor3.getPolozenie();
+    int newR1 = enigma.rotor1.getPosition();
+    int newR2 = enigma.rotor2.getPosition();
+    int newR3 = enigma.rotor3.getPosition();
+
+    deltaR1 = wrapDelta(prevR1, newR1);
+    deltaR2 = wrapDelta(prevR2, newR2);
+    deltaR3 = wrapDelta(prevR3, newR3);
+    boolean rotorChanged = deltaR1 != 0 || deltaR2 != 0 || deltaR3 != 0;
 
     this.currentEnigma = enigma;
     long now = System.nanoTime();
@@ -86,16 +94,24 @@ public class RysunekCanvas extends Canvas {
       hasSignal = true;
       signalStartNs = now;
       signalProgress = 0.0;
+    } else {
+      hasSignal = false;
     }
+
+    prevR1 = newR1;
+    prevR2 = newR2;
+    prevR3 = newR3;
 
     render();
     if (signalProgress < 1.0 || rotorAnimProgress < 1.0) {
       timer.start();
     }
+  }
 
-    prevR1 = enigma.rotor1.getPolozenie();
-    prevR2 = enigma.rotor2.getPolozenie();
-    prevR3 = enigma.rotor3.getPolozenie();
+  private int wrapDelta(int from, int to) {
+    int d = (to - from + ALPHABET_SIZE) % ALPHABET_SIZE;
+    if (d > ALPHABET_SIZE / 2) d -= ALPHABET_SIZE;
+    return d;
   }
 
   private void render() {
@@ -115,60 +131,48 @@ public class RysunekCanvas extends Canvas {
     double bottomMargin = 16;
     double rowHeight = (h - topMargin - bottomMargin) / ALPHABET_SIZE;
 
-    double xRef = 54;
-    double xR1L = 124, xR1R = 184;
-    double xR2L = 254, xR2R = 314;
-    double xR3L = 384, xR3R = 444;
-    double xPlugL = 514, xPlugR = 574;
+    double sx = Math.max(0.5, w / 628.0);
+    double xRef = 54 * sx;
+    double xR1L = 124 * sx, xR1R = 184 * sx;
+    double xR2L = 254 * sx, xR2R = 314 * sx;
+    double xR3L = 384 * sx, xR3R = 444 * sx;
+    double xPlugL = 514 * sx, xPlugR = 574 * sx;
 
-    drawColumnCard(gc, xRef - 30, 10, 56, h - 20, "Ref", null);
-    drawColumnCard(gc, xR1L - 18, 10, 96, h - 20, "Wirnik I", currentEnigma.rotor1.getPolozenieChar());
-    drawColumnCard(gc, xR2L - 18, 10, 96, h - 20, "Wirnik II", currentEnigma.rotor2.getPolozenieChar());
-    drawColumnCard(gc, xR3L - 18, 10, 96, h - 20, "Wirnik III", currentEnigma.rotor3.getPolozenieChar());
-    drawColumnCard(gc, xPlugL - 18, 10, 96, h - 20, "Łącznica", null);
+    drawColumnCard(gc, xRef - 30 * sx, 10, 56 * sx, h - 20, "Ref", null);
+    drawColumnCard(gc, xR1L - 18 * sx, 10, 96 * sx, h - 20, "Rotor I", currentEnigma.rotor1.getPositionChar());
+    drawColumnCard(gc, xR2L - 18 * sx, 10, 96 * sx, h - 20, "Rotor II", currentEnigma.rotor2.getPositionChar());
+    drawColumnCard(gc, xR3L - 18 * sx, 10, 96 * sx, h - 20, "Rotor III", currentEnigma.rotor3.getPositionChar());
+    drawColumnCard(gc, xPlugL - 18 * sx, 10, 96 * sx, h - 20, "Plugboard", null);
 
-    int[][] dane = currentEnigma.getDaneRysunku();
-
-    // Lekkie linie stałego okablowania wirników, reflektora i łącznicy
-    drawSubtleWiring(gc, dane, 0, xR3R, xR3L, topMargin, rowHeight);
-    drawSubtleWiring(gc, dane, 29, xR2R, xR2L, topMargin, rowHeight);
-    drawSubtleWiring(gc, dane, 58, xR1R, xR1L, topMargin, rowHeight);
-    drawSubtleReflectorWiring(gc, xRef, topMargin, rowHeight);
-    drawSubtlePlugboardWiring(gc, xPlugR, xPlugL, topMargin, rowHeight);
+    int[][] dane = currentEnigma.getDiagramData();
 
     double easeRotor = 1.0 - Math.pow(1.0 - rotorAnimProgress, 3);
-    double rotorShift = (1.0 - easeRotor) * rowHeight * 0.65;
+    double remaining = 1.0 - easeRotor;
 
-    int pos1 = currentEnigma.rotor1.getPolozenie();
-    int pos2 = currentEnigma.rotor2.getPolozenie();
-    int pos3 = currentEnigma.rotor3.getPolozenie();
+    int pos1 = currentEnigma.rotor1.getPosition();
+    int pos2 = currentEnigma.rotor2.getPosition();
+    int pos3 = currentEnigma.rotor3.getPosition();
+
+    // Lekkie linie stałego okablowania wirników (przesuwane z wirnikiem), reflektora i łącznicy
+    drawSubtleWiring(gc, dane, 0, pos3, deltaR3 * remaining, xR3R, xR3L, topMargin, h - bottomMargin, rowHeight);
+    drawSubtleWiring(gc, dane, 29, pos2, deltaR2 * remaining, xR2R, xR2L, topMargin, h - bottomMargin, rowHeight);
+    drawSubtleWiring(gc, dane, 58, pos1, deltaR1 * remaining, xR1R, xR1L, topMargin, h - bottomMargin, rowHeight);
+    drawSubtleReflectorWiring(gc, xRef, topMargin, rowHeight);
+    drawSubtlePlugboardWiring(gc, xPlugR, xPlugL, topMargin, rowHeight);
 
     gc.setFont(Font.font("Monospaced", FontWeight.NORMAL, 11.5));
     for (int i = 0; i < ALPHABET_SIZE; i++) {
       double y = topMargin + i * rowHeight + rowHeight * 0.68;
-
       gc.setFill(Color.web("#7f849c"));
       gc.fillText(String.valueOf((char) ('A' + i)), xRef - 4, y);
-
-      String l1 = String.valueOf((char) ('A' + (pos1 + i) % ALPHABET_SIZE));
-      double y1 = y + (prevR1 != pos1 ? rotorShift : 0);
-      gc.fillText(l1, xR1L - 4, y1);
-      gc.fillText(l1, xR1R - 4, y1);
-
-      String l2 = String.valueOf((char) ('A' + (pos2 + i) % ALPHABET_SIZE));
-      double y2 = y + (prevR2 != pos2 ? rotorShift : 0);
-      gc.fillText(l2, xR2L - 4, y2);
-      gc.fillText(l2, xR2R - 4, y2);
-
-      String l3 = String.valueOf((char) ('A' + (pos3 + i) % ALPHABET_SIZE));
-      double y3 = y + (prevR3 != pos3 ? rotorShift : 0);
-      gc.fillText(l3, xR3L - 4, y3);
-      gc.fillText(l3, xR3R - 4, y3);
-
       String lPlug = String.valueOf((char) ('A' + i));
       gc.fillText(lPlug, xPlugL - 4, y);
       gc.fillText(lPlug, xPlugR - 4, y);
     }
+
+    drawScrollingRotorLetters(gc, pos1, deltaR1 * remaining, xR1L, xR1R, topMargin, h - bottomMargin, rowHeight);
+    drawScrollingRotorLetters(gc, pos2, deltaR2 * remaining, xR2L, xR2R, topMargin, h - bottomMargin, rowHeight);
+    drawScrollingRotorLetters(gc, pos3, deltaR3 * remaining, xR3L, xR3R, topMargin, h - bottomMargin, rowHeight);
 
     if (!hasSignal) return;
 
@@ -228,24 +232,54 @@ public class RysunekCanvas extends Canvas {
     }
   }
 
-  private void drawSubtleWiring(GraphicsContext gc, int[][] dane, int offset, double xRight, double xLeft, double topMargin, double rowHeight) {
+  private void drawScrollingRotorLetters(GraphicsContext gc, int pos, double shiftRows, double xL, double xR,
+                                         double topY, double bottomY, double rowHeight) {
+    gc.save();
+    gc.beginPath();
+    gc.rect(xL - 14, topY - 4, (xR - xL) + 28, (bottomY - topY) + 8);
+    gc.clip();
+
+    gc.setFill(Color.web("#7f849c"));
+    gc.setFont(Font.font("Monospaced", FontWeight.NORMAL, 11.5));
+    double shiftPx = shiftRows * rowHeight;
+
+    for (int i = -1; i <= ALPHABET_SIZE; i++) {
+      int letterIdx = ((pos + i) % ALPHABET_SIZE + ALPHABET_SIZE) % ALPHABET_SIZE;
+      String letter = String.valueOf((char) ('A' + letterIdx));
+      double y = topY + i * rowHeight + rowHeight * 0.68 + shiftPx;
+      gc.fillText(letter, xL - 4, y);
+      gc.fillText(letter, xR - 4, y);
+    }
+    gc.restore();
+  }
+
+  private void drawSubtleWiring(GraphicsContext gc, int[][] dane, int offset, int pos, double shiftRows,
+                                double xRight, double xLeft, double topMargin, double bottomY, double rowHeight) {
+    gc.save();
+    gc.beginPath();
+    gc.rect(xLeft - 4, topMargin - 4, (xRight - xLeft) + 8, (bottomY - topMargin) + 8);
+    gc.clip();
+
     gc.setStroke(Color.web("#585b70", 0.35));
     gc.setLineWidth(0.9);
+    double shiftPx = shiftRows * rowHeight;
+    double cx = (xRight + xLeft) * 0.5;
+
     for (int i = 0; i < ALPHABET_SIZE; i++) {
-      int inIdx = dane[offset + i][0];
-      int outIdx = dane[offset + i][1];
-      double y1 = yOf(inIdx, topMargin, rowHeight);
-      double y2 = yOf(outIdx, topMargin, rowHeight);
-      double cx = (xRight + xLeft) * 0.5;
+      int rowIn = (dane[offset + i][0] - pos + ALPHABET_SIZE) % ALPHABET_SIZE;
+      int rowOut = (dane[offset + i][1] - pos + ALPHABET_SIZE) % ALPHABET_SIZE;
+      double y1 = yOf(rowIn, topMargin, rowHeight) + shiftPx;
+      double y2 = yOf(rowOut, topMargin, rowHeight) + shiftPx;
       gc.beginPath();
       gc.moveTo(xRight - 6, y1);
       gc.bezierCurveTo(cx, y1, cx, y2, xLeft + 6, y2);
       gc.stroke();
     }
+    gc.restore();
   }
 
   private void drawSubtleReflectorWiring(GraphicsContext gc, double xRef, double topMargin, double rowHeight) {
-    gc.setStroke(Color.web("#585b70", 0.35));
+    gc.setStroke(Color.web("#585b70", 0.4));
     gc.setLineWidth(0.9);
     char[][] styki = currentEnigma.reflektor.styki;
     for (int i = 0; i < ALPHABET_SIZE; i++) {
@@ -253,7 +287,7 @@ public class RysunekCanvas extends Canvas {
       if (i < outIdx) {
         double y1 = yOf(i, topMargin, rowHeight);
         double y2 = yOf(outIdx, topMargin, rowHeight);
-        double arcX = xRef - 18;
+        double arcX = xRef - 34 - (outIdx - i) * 0.6;
         gc.beginPath();
         gc.moveTo(xRef - 6, y1);
         gc.bezierCurveTo(arcX, y1, arcX, y2, xRef - 6, y2);
@@ -265,7 +299,7 @@ public class RysunekCanvas extends Canvas {
   private void drawSubtlePlugboardWiring(GraphicsContext gc, double xRight, double xLeft, double topMargin, double rowHeight) {
     gc.setStroke(Color.web("#585b70", 0.35));
     gc.setLineWidth(0.9);
-    char[][] styki = currentEnigma.lacznica.getStyki();
+    char[][] styki = currentEnigma.lacznica.getWiring();
     for (int i = 0; i < ALPHABET_SIZE; i++) {
       int outIdx = styki[i][1] - 'A';
       double y1 = yOf(i, topMargin, rowHeight);
@@ -302,9 +336,9 @@ public class RysunekCanvas extends Canvas {
     boolean isReflectorArc = Math.abs(seg.x1 - seg.x2) < 1.0;
     double startX = isReflectorArc ? seg.x1 - 6 : seg.x1;
     double endX = isReflectorArc ? seg.x2 - 6 : seg.x2;
-    double cx1 = isReflectorArc ? seg.x1 - 18 : (seg.x1 + seg.x2) * 0.5;
+    double cx1 = isReflectorArc ? seg.x1 - 38 : (seg.x1 + seg.x2) * 0.5;
     double cy1 = seg.y1;
-    double cx2 = isReflectorArc ? seg.x1 - 18 : (seg.x1 + seg.x2) * 0.5;
+    double cx2 = isReflectorArc ? seg.x1 - 38 : (seg.x1 + seg.x2) * 0.5;
     double cy2 = seg.y2;
 
     gc.setStroke(seg.color);
