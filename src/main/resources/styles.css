@@ -1,12 +1,72 @@
 .root-pane {
-  -fx-background-color: #181825;
+  -fx-background-color: linear-gradient(to bottom right, #0f172a, #1e293b);
 }
 
 .app-label {
-  -fx-text-fill: #cdd6f4;
+  -fx-text-fill: #e2e8f0;
+  -fx-font-weight: bold;
+}
+
+.button {
+  -fx-background-color: #334155;
+  -fx-text-fill: #f8fafc;
+  -fx-background-radius: 6;
+  -fx-border-color: #475569;
+  -fx-border-radius: 6;
+  -fx-padding: 6 12 6 12;
+  -fx-cursor: hand;
+}
+
+.button:hover {
+  -fx-background-color: #475569;
+}
+
+.button:pressed {
+  -fx-background-color: #1e293b;
+}
+
+.combo-box, .text-field {
+  -fx-background-color: #1e293b;
+  -fx-text-fill: #f8fafc;
+  -fx-border-color: #475569;
+  -fx-border-radius: 6;
+  -fx-background-radius: 6;
+}
+
+.combo-box .list-cell {
+  -fx-text-fill: #f8fafc;
+  -fx-background-color: #1e293b;
+}
+
+.combo-box-popup .list-view .list-cell:hover {
+  -fx-background-color: #334155;
 }
 
 .enigma-text-area {
   -fx-font-family: "Monospaced";
   -fx-font-size: 16px;
+  -fx-control-inner-background: #0b1120;
+  -fx-text-fill: #f8fafc;
+  -fx-border-color: #334155;
+  -fx-border-radius: 6;
+  -fx-background-radius: 6;
+}
+
+.tab-pane .tab-header-area .tab-header-background {
+  -fx-background-color: transparent;
+}
+
+.tab-pane .tab {
+  -fx-background-color: #1e293b;
+  -fx-background-radius: 6 6 0 0;
+  -fx-padding: 6 16 6 16;
+}
+
+.tab-pane .tab:selected {
+  -fx-background-color: #334155;
+}
+
+.tab-pane .tab .tab-label {
+  -fx-text-fill: #e2e8f0;
+  -fx-font-weight: bold;
 }

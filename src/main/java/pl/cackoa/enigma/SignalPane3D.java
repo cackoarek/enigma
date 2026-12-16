@@ -47,10 +47,10 @@ public class SignalPane3D extends StackPane {
 
   public SignalPane3D(double width, double height) {
     setPrefSize(width, height);
-    setStyle("-fx-background-color: #181825;");
+    setStyle("-fx-background-color: linear-gradient(to bottom, #0f172a, #1e293b);");
 
     SubScene subScene = new SubScene(buildSceneRoot(), width, height, true, SceneAntialiasing.BALANCED);
-    subScene.setFill(Color.web("#181825"));
+    subScene.setFill(Color.web("#0f172a"));
     subScene.setCamera(camera);
 
     subScene.widthProperty().bind(widthProperty());
