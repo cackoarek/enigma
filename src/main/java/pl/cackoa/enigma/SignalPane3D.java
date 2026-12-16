@@ -213,27 +213,30 @@ public class SignalPane3D extends StackPane {
     Color bwd = Color.web("#fab387");
     Color out = Color.web("#a6e3a1");
 
-    // Punkty na obwodzie walców (promień lekko ponad powierzchnią walca)
+    // Punkty na brzegach walców (prawy brzeg = centerX + halfW, lewy brzeg = centerX - halfW)
     double r = RADIUS + 4;
-    Point3D pPlugIn = pointOnDrum(170, plugFwdIn, r);
-    Point3D pPlugOut = pointOnDrum(170, plugFwdOut, r);
-    Point3D pR3FwdIn = pointOnDrum(85, r3FwdIn, r);
-    Point3D pR3FwdOut = pointOnDrum(85, r3FwdOut, r);
-    Point3D pR2FwdIn = pointOnDrum(0, r2FwdIn, r);
-    Point3D pR2FwdOut = pointOnDrum(0, r2FwdOut, r);
-    Point3D pR1FwdIn = pointOnDrum(-85, r1FwdIn, r);
-    Point3D pR1FwdOut = pointOnDrum(-85, r1FwdOut, r);
-    Point3D pRefIn = pointOnDrum(-170, refIn, r);
-    Point3D pRefOut = pointOnDrum(-170, refOut, r);
+    double halfDrum = HEIGHT * 0.5;
+    double halfEnd = HEIGHT * 0.4;
 
-    Point3D pR1BwdIn = pointOnDrum(-85, r1BwdIn, r);
-    Point3D pR1BwdOut = pointOnDrum(-85, r1BwdOut, r);
-    Point3D pR2BwdIn = pointOnDrum(0, r2BwdIn, r);
-    Point3D pR2BwdOut = pointOnDrum(0, r2BwdOut, r);
-    Point3D pR3BwdIn = pointOnDrum(85, r3BwdIn, r);
-    Point3D pR3BwdOut = pointOnDrum(85, r3BwdOut, r);
-    Point3D pPlugBwdIn = pointOnDrum(170, plugBwdIn, r);
-    Point3D pPlugBwdOut = pointOnDrum(170, plugBwdOut, r);
+    Point3D pPlugIn = pointOnDrum(170 + halfEnd, plugFwdIn, r);
+    Point3D pPlugOut = pointOnDrum(170 - halfEnd, plugFwdOut, r);
+    Point3D pR3FwdIn = pointOnDrum(85 + halfDrum, r3FwdIn, r);
+    Point3D pR3FwdOut = pointOnDrum(85 - halfDrum, r3FwdOut, r);
+    Point3D pR2FwdIn = pointOnDrum(0 + halfDrum, r2FwdIn, r);
+    Point3D pR2FwdOut = pointOnDrum(0 - halfDrum, r2FwdOut, r);
+    Point3D pR1FwdIn = pointOnDrum(-85 + halfDrum, r1FwdIn, r);
+    Point3D pR1FwdOut = pointOnDrum(-85 - halfDrum, r1FwdOut, r);
+    Point3D pRefIn = pointOnDrum(-170 + halfEnd, refIn, r);
+    Point3D pRefOut = pointOnDrum(-170 + halfEnd, refOut, r);
+
+    Point3D pR1BwdIn = pointOnDrum(-85 - halfDrum, r1BwdIn, r);
+    Point3D pR1BwdOut = pointOnDrum(-85 + halfDrum, r1BwdOut, r);
+    Point3D pR2BwdIn = pointOnDrum(0 - halfDrum, r2BwdIn, r);
+    Point3D pR2BwdOut = pointOnDrum(0 + halfDrum, r2BwdOut, r);
+    Point3D pR3BwdIn = pointOnDrum(85 - halfDrum, r3BwdIn, r);
+    Point3D pR3BwdOut = pointOnDrum(85 + halfDrum, r3BwdOut, r);
+    Point3D pPlugBwdIn = pointOnDrum(170 - halfEnd, plugBwdIn, r);
+    Point3D pPlugBwdOut = pointOnDrum(170 + halfEnd, plugBwdOut, r);
 
     java.util.List<javafx.scene.Node> segments = new java.util.ArrayList<>();
     segments.add(addConnection(pPlugIn, pPlugOut, fwd));
